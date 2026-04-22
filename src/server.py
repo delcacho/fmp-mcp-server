@@ -41,64 +41,24 @@ from src.prompts.templates import (
     economic_indicator_analysis
 )
 
-# Create the MCP server
-mcp = FastMCP(
-    "FMP Financial Data",
-    description="Financial data tools and resources powered by Financial Modeling Prep API",
-    dependencies=["httpx"]
+from mcp.server.transport_security import TransportSecuritySettings
+transport_security = TransportSecuritySettings(
+    enable_dns_rebinding_protection=False,
+    allowed_hosts=[
+        "raspidomo.local:*",
+        "127.0.0.1:*",
+        "localhost:*",
+        "[::1]:*",
+        "*"
+    ],
+    allowed_origins=[
+        "http://raspidomo.local:*",
+        "http://127.0.0.1:*",
+        "http://localhost:*",
+        "http://[::1]:*",
+    ],
 )
 
-# Register tools
-mcp.tool()(get_company_profile)
-mcp.tool()(get_company_notes)
-mcp.tool()(get_quote)
-mcp.tool()(get_quote_change)
-mcp.tool()(get_aftermarket_quote)
-mcp.tool()(get_price_change)
-mcp.tool()(get_income_statement)
-mcp.tool()(search_by_symbol)
-mcp.tool()(search_by_name)
-mcp.tool()(get_ratings_snapshot)
-mcp.tool()(get_financial_estimates)
-mcp.tool()(get_price_target_news)
-mcp.tool()(get_price_target_latest_news)
-mcp.tool()(get_company_dividends)
-mcp.tool()(get_dividends_calendar)
-mcp.tool()(get_index_list)
-mcp.tool()(get_index_quote)
-mcp.tool()(get_biggest_gainers)
-mcp.tool()(get_biggest_losers)
-mcp.tool()(get_most_active)
-mcp.tool()(get_market_hours)
-# TODO  fix tool
-#mcp.tool()(get_etf_sectors)
-# TODO  fix tool
-#mcp.tool()(get_etf_countries)
-# TODO  fix tool
-#mcp.tool()(get_etf_holdings)
-mcp.tool()(get_commodities_list)
-mcp.tool()(get_commodities_prices)
-mcp.tool()(get_historical_price_eod_light)
-mcp.tool()(get_crypto_list)
-mcp.tool()(get_crypto_quote)
-mcp.tool()(get_forex_list)
-mcp.tool()(get_forex_quotes)
-mcp.tool()(get_ema)
-
-# Register resources
-mcp.resource("stock-info://{symbol}")(get_stock_info_resource)
-mcp.resource("market-snapshot://current")(get_market_snapshot_resource)
-mcp.resource("stock-peers://{symbol}")(get_stock_peers_resource)
-mcp.resource("price-targets://{symbol}")(get_price_targets_resource)
-
-# Register prompts
-mcp.prompt()(company_analysis)
-mcp.prompt()(financial_statement_analysis)
-mcp.prompt()(stock_comparison)
-mcp.prompt()(market_outlook)
-mcp.prompt()(investment_idea_generation)
-mcp.prompt()(technical_analysis)
-mcp.prompt()(economic_indicator_analysis)
 
 # Run the server if executed directly
 if __name__ == "__main__":
@@ -121,6 +81,67 @@ if __name__ == "__main__":
         print("Error: Cannot specify both --sse and --streamable-http")
         sys.exit(1)
     
+    # Create the MCP server
+    mcp = FastMCP(
+        "FMP Financial Data",
+        dependencies=["httpx"],
+        stateless_http=args.streamable_http,
+        json_response=args.json_response,
+        transport_security=transport_security,
+       # host=args.host
+    )
+
+    # Register tools
+    mcp.tool()(get_company_profile)
+    mcp.tool()(get_company_notes)
+    mcp.tool()(get_quote)
+    mcp.tool()(get_quote_change)
+    mcp.tool()(get_aftermarket_quote)
+    mcp.tool()(get_price_change)
+    mcp.tool()(get_income_statement)
+    mcp.tool()(search_by_symbol)
+    mcp.tool()(search_by_name)
+    mcp.tool()(get_ratings_snapshot)
+    mcp.tool()(get_financial_estimates)
+    mcp.tool()(get_price_target_news)
+    mcp.tool()(get_price_target_latest_news)
+    mcp.tool()(get_company_dividends)
+    mcp.tool()(get_dividends_calendar)
+    mcp.tool()(get_index_list)
+    mcp.tool()(get_index_quote)
+    mcp.tool()(get_biggest_gainers)
+    mcp.tool()(get_biggest_losers)
+    mcp.tool()(get_most_active)
+    mcp.tool()(get_market_hours)
+# TODO  fix tool
+#mcp.tool()(get_etf_sectors)
+# TODO  fix tool
+#mcp.tool()(get_etf_countries)
+# TODO  fix tool
+#mcp.tool()(get_etf_holdings)
+    mcp.tool()(get_commodities_list)
+    mcp.tool()(get_commodities_prices)
+    mcp.tool()(get_historical_price_eod_light)
+    mcp.tool()(get_crypto_list)
+    mcp.tool()(get_crypto_quote)
+    mcp.tool()(get_forex_list)
+    mcp.tool()(get_forex_quotes)
+    mcp.tool()(get_ema)
+
+    # Register resources
+    mcp.resource("stock-info://{symbol}")(get_stock_info_resource)
+    mcp.resource("market-snapshot://current")(get_market_snapshot_resource)
+    mcp.resource("stock-peers://{symbol}")(get_stock_peers_resource)
+    mcp.resource("price-targets://{symbol}")(get_price_targets_resource)
+
+    # Register prompts
+    mcp.prompt()(company_analysis)
+    mcp.prompt()(financial_statement_analysis)
+    mcp.prompt()(stock_comparison)
+    mcp.prompt()(market_outlook)
+    mcp.prompt()(investment_idea_generation)
+    mcp.prompt()(technical_analysis)
+    mcp.prompt()(economic_indicator_analysis)
     if args.sse:
         import uvicorn
         from starlette.applications import Starlette
@@ -170,15 +191,15 @@ if __name__ == "__main__":
         # Create new FastMCP instance with desired configuration
         streamable_mcp = FastMCP(
             "FMP Financial Data",
-            description="Financial data tools and resources powered by Financial Modeling Prep API",
             dependencies=["httpx"],
             stateless_http=args.stateless,
-            json_response=args.json_response
+            json_response=args.json_response,
+            transport_security=transport_security,
         )
         
         # Re-register all tools using the same decorators approach
         # Import tools
-        from src.tools.company import get_company_profile, get_company_notes
+        from src.tools.company import get_company_profile, get_company_notes, get_company_news, get_company_earnings_transcript, get_company_transcript_dates, get_company_sec_filings, get_sec_form_text
         from src.tools.statements import get_income_statement
         from src.tools.search import search_by_symbol, search_by_name
         from src.tools.quote import get_quote, get_quote_change, get_aftermarket_quote
@@ -194,6 +215,7 @@ if __name__ == "__main__":
         from src.tools.crypto import get_crypto_list, get_crypto_quote
         from src.tools.forex import get_forex_list, get_forex_quotes
         from src.tools.technical_indicators import get_ema
+        from src.tools.universe import get_ticker_universe, get_available_exchanges, get_available_countries, get_available_sectors, get_available_industries
         
         # Import resources
         from src.resources.company import get_stock_info_resource, get_stock_peers_resource, get_price_targets_resource
@@ -210,6 +232,11 @@ if __name__ == "__main__":
         # Register tools
         streamable_mcp.tool()(get_company_profile)
         streamable_mcp.tool()(get_company_notes)
+        streamable_mcp.tool()(get_company_news)
+        streamable_mcp.tool()(get_company_earnings_transcript)
+        streamable_mcp.tool()(get_company_transcript_dates)
+        streamable_mcp.tool()(get_company_sec_filings)
+        streamable_mcp.tool()(get_sec_form_text)
         streamable_mcp.tool()(get_quote)
         streamable_mcp.tool()(get_quote_change)
         streamable_mcp.tool()(get_aftermarket_quote)
@@ -237,6 +264,11 @@ if __name__ == "__main__":
         streamable_mcp.tool()(get_forex_list)
         streamable_mcp.tool()(get_forex_quotes)
         streamable_mcp.tool()(get_ema)
+        streamable_mcp.tool()(get_ticker_universe)
+        streamable_mcp.tool()(get_available_exchanges)
+        streamable_mcp.tool()(get_available_countries)
+        streamable_mcp.tool()(get_available_sectors)
+        streamable_mcp.tool()(get_available_industries)
         
         # Register resources
         streamable_mcp.resource("stock-info://{symbol}")(get_stock_info_resource)
