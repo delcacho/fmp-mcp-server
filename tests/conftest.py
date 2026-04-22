@@ -37,6 +37,10 @@ def clean_modules():
         'src.tools.crypto',
         'src.tools.forex',
         'src.tools.technical_indicators',
+        'src.tools.fundamentals',
+        'src.tools.economics',
+        'src.tools.insider',
+        'src.tools.esg',
         'src.resources.company', 
         'src.resources.market',
         'src.prompts.templates'
@@ -2304,6 +2308,83 @@ def mock_income_statement_response():
             "epsDiluted": 5.95,
             "weightedAverageShsOut": 16500000000,
             "weightedAverageShsOutDil": 16700000000
+        }
+    ]
+
+
+@pytest.fixture
+def mock_balance_sheet_statement_response():
+    """Mock response for balance sheet statement API endpoint"""
+    return [
+        {
+            "date": "2023-09-30",
+            "symbol": "AAPL",
+            "reportedCurrency": "USD",
+            "cik": "0000320193",
+            "filingDate": "2023-11-03",
+            "acceptedDate": "2023-11-03 06:05:44",
+            "fiscalYear": "2023",
+            "period": "annual",
+            "cashAndCashEquivalents": 29965000000,
+            "shortTermInvestments": 31590000000,
+            "cashAndShortTermInvestments": 61555000000,
+            "netReceivables": 60985000000,
+            "inventory": 6331000000,
+            "totalCurrentAssets": 143566000000,
+            "propertyPlantEquipmentNet": 43715000000,
+            "goodwill": 0,
+            "intangibleAssets": 0,
+            "totalNonCurrentAssets": 209017000000,
+            "totalAssets": 352583000000,
+            "accountPayables": 62611000000,
+            "shortTermDebt": 15613000000,
+            "totalCurrentLiabilities": 145308000000,
+            "longTermDebt": 95281000000,
+            "totalNonCurrentLiabilities": 145129000000,
+            "totalLiabilities": 290437000000,
+            "retainedEarnings": -214000000,
+            "totalStockholdersEquity": 62146000000,
+            "totalDebt": 110894000000,
+            "netDebt": 80929000000
+        }
+    ]
+
+
+@pytest.fixture
+def mock_cash_flow_statement_response():
+    """Mock response for cash flow statement API endpoint"""
+    return [
+        {
+            "date": "2023-09-30",
+            "symbol": "AAPL",
+            "reportedCurrency": "USD",
+            "cik": "0000320193",
+            "filingDate": "2023-11-03",
+            "acceptedDate": "2023-11-03 06:05:44",
+            "fiscalYear": "2023",
+            "period": "annual",
+            "netIncome": 96995000000,
+            "depreciationAndAmortization": 11519000000,
+            "deferredIncomeTax": -1429000000,
+            "stockBasedCompensation": 10833000000,
+            "changeInWorkingCapital": 6577000000,
+            "netCashProvidedByOperatingActivities": 110543000000,
+            "investmentsInPropertyPlantAndEquipment": -10959000000,
+            "acquisitionsNet": -306000000,
+            "purchasesOfInvestments": -29513000000,
+            "salesMaturitiesOfInvestments": 45514000000,
+            "netCashUsedForInvestingActivites": 3705000000,
+            "debtRepayment": -11151000000,
+            "commonStockIssued": 0,
+            "commonStockRepurchased": -77550000000,
+            "dividendsPaid": -15025000000,
+            "netCashUsedProvidedByFinancingActivities": -108488000000,
+            "operatingCashFlow": 110543000000,
+            "capitalExpenditure": -10959000000,
+            "freeCashFlow": 99584000000,
+            "netChangeInCash": 5760000000,
+            "cashAtEndOfPeriod": 29965000000,
+            "cashAtBeginningOfPeriod": 24205000000
         }
     ]
 

@@ -4,21 +4,23 @@ A Model Context Protocol (MCP) server that provides tools, resources, and prompt
 
 ## Features
 
-- **Company Information**: Access detailed company profiles and peer comparisons
-- **Financial Statements**: Retrieve and analyze income statements, balance sheets, and cash flow statements
-- **Financial Metrics**: Access key financial ratios and metrics for investment analysis
-- **Market Data**: Get market snapshots, indexes, and news
-- **Stock Quotes**: Get current stock quotes, aftermarket quotes, and simplified price information
-- **Stock Charts**: Access historical price data and calculate price changes
-- **Analyst Ratings**: Get analyst recommendations and rating details
-- **Market Indices**: Access market indices data and quotes
-- **Market Performers**: Get biggest gainers, losers, and most active stocks
-- **Market Hours**: Check market hours and holidays for major exchanges
-- **ETF Analysis**: Analyze ETF sector weightings, country exposure, and holdings
-- **Commodities**: Get commodities list, current prices, and historical price data
-- **Cryptocurrencies**: Access cryptocurrency listings and current quotes
-- **Forex**: Get forex pair listings and exchange rates
-- **Technical Indicators**: Calculate and interpret Exponential Moving Average (EMA)
+- **Company Information**: Profiles, notes, company news, earnings transcripts, and SEC filings
+- **Financial Statements**: Income statements, balance sheets, and cash flow statements
+- **Fundamentals & Metrics**: Ratios, ratios TTM, key metrics, key metrics TTM, financial growth, enterprise values, and latest statements feed
+- **Economics Data**: Treasury rates, economic indicators, economic calendar, and market risk premium
+- **Insider & Government Trading**: Insider trading feeds/search, Senate/House disclosures and trades
+- **Form 13F / Institutional Ownership**: Latest filings and filing extracts by CIK/year/quarter
+- **ESG Data**: ESG disclosures, ratings, and benchmark comparisons
+- **Market Calendar**: Dividends, earnings calendar, IPO calendar, and stock splits calendar
+- **Stock Quotes**: Real-time stock quotes, aftermarket quotes, and price change summaries
+- **Stock Charts**: Historical price data and price-change views
+- **Analyst Data**: Ratings snapshots, financial estimates, and price target news
+- **Market Indices & Performers**: Index listings/quotes plus biggest gainers, losers, and most active
+- **Market Hours**: Trading sessions and exchange market-hour tools
+- **ETF Analysis**: Sector weights, country weights, and holdings
+- **Universe & Directory**: Company screener universe plus available exchanges/countries/sectors/industries
+- **Commodities, Crypto, Forex**: Asset listings and quote/history tooling
+- **Technical Indicators**: Exponential Moving Average (EMA)
 - **Analysis Prompts**: Generate investment analyses using predefined prompt templates
 - **Chat Agent**: Interactive CLI chat interface to FMP MCP Server
 - **Multiple Transport Options**: Support for stdio, SSE, and Streamable HTTP transports
@@ -31,20 +33,25 @@ A Model Context Protocol (MCP) server that provides tools, resources, and prompt
 The codebase is organized to align with the FMP API documentation structure found at [FMP API Documentation](https://site.financialmodelingprep.com/developer/docs/stable). Each module corresponds to a specific section of the API:
 
 - **analyst.py**: Analyst recommendations and price targets
+- **calendar.py**: Dividends, earnings, IPO, and splits calendar tools
 - **charts.py**: Stock chart and historical price data
 - **commodities.py**: Commodities list, price data, and historical price data
-- **company.py**: Company profile and related information
+- **company.py**: Profiles, notes, news, transcripts, and SEC filing tools
 - **crypto.py**: Cryptocurrency listings and quotes
+- **economics.py**: Treasury rates, economic indicators/calendar, market risk premium
+- **esg.py**: ESG disclosures, ratings, and benchmark tools
 - **etf.py**: ETF sector weightings, country exposure, and holdings
 - **forex.py**: Forex pair listings and exchange rates
+- **fundamentals.py**: Ratios, key metrics, growth, enterprise values, latest/as-reported statements
 - **indices.py**: Market indices listings and quotes
-- **market.py**: Market data and news
+- **insider.py**: Insider trades, senate/house disclosures, and institutional ownership (13F) tools
 - **market_hours.py**: Market hours and holidays for major exchanges
 - **market_performers.py**: Biggest gainers, losers, and most active stocks
 - **quote.py**: Stock quote data, aftermarket quotes, and price changes
 - **search.py**: API for searching tickers and companies
-- **statements.py**: Financial statements (income, balance sheet, cash flow, ratios)
+- **statements.py**: Financial statements (income, balance sheet, cash flow)
 - **technical_indicators.py**: Technical indicators and analysis
+- **universe.py**: Ticker universe screener and available dimension lists
 
 ### API Endpoint Standardization
 
@@ -68,45 +75,18 @@ The codebase uses a standardized approach for retrieving quotes across different
 
 This standardization improves code maintainability and provides a consistent approach to retrieving asset prices throughout the application.
 
-### Other Recent Changes
+### Coverage Summary
 
-- **get_aftermarket_quote**: Added new function for retrieving aftermarket trading data
-  - Uses the "aftermarket-quote" endpoint to get bid/ask prices and sizes
-  - Includes trading volume and timestamp information
-  - Formats timestamps from milliseconds to human-readable format
-  - Provides structured Markdown output with emoji indicators
+The server now exposes functionality across:
 
-- **get_historical_price_eod_light**: Added new function for retrieving historical commodity price data
-  - Uses the "historical-price-eod/light" endpoint for efficient data retrieval
-  - Supports date range filtering with from_date and to_date parameters
-  - Includes limit parameter for controlling the number of results
-  - Calculates daily price changes and percentage changes between consecutive days
-  - Displays data in a well-formatted Markdown table with emoji indicators (🔺, 🔻, ➖) for price movements
-
-### Earlier Changes
-
-- **get_quote_change**: Updated to use the "stock-price-change" endpoint instead of "quote-change" endpoint
-  - Now returns price changes for all time periods (1D, 5D, 1M, 3M, 6M, YTD, 1Y, 3Y, 5Y, 10Y, max) in a single request
-  - Improved table formatting for better readability
-  - Emoji indicators (🔺, 🔻, ➖) for clearer trend visualization
-
-- **get_financial_estimates**: Updated to match the actual "analyst-estimates" endpoint structure
-  - Added support for all fields in API response (revenueAvg, revenueHigh, revenueLow, etc.)
-  - Added pagination support with new page parameter
-  - Improved presentation with analyst count information
-  - Enhanced display of high/low/average values for all metrics
-
-- **get_price_target_news**: Improved to use the "price-target-news" endpoint
-  - Added support for filtering by symbol
-  - Includes adjusted price target information
-  - Better date formatting for improved readability
-  - Support for all fields in the API response
-  
-- **get_key_metrics**: Enhanced comprehensive financial metrics tool
-  - Improved support for all metrics from the key-metrics endpoint
-  - Added detailed categorization of metrics (valuation, profitability, liquidity, etc.)
-  - Better formatting and organization of financial data
-  - Support for fiscal year and currency information
+- Company profile, notes, stock news, earnings transcripts, and SEC filing search/text
+- Financial statements plus expanded fundamentals (ratios/TTM, key metrics/TTM, growth, enterprise values, latest, as-reported)
+- Calendar endpoints (dividends, earnings, IPOs, splits)
+- Economics endpoints (treasury rates, indicators, release calendar, risk premium)
+- Insider + congressional trading and Form 13F/institutional ownership endpoints
+- ESG endpoints (disclosures, ratings, benchmarks)
+- Market data categories (quotes, indices, performers, market hours, ETF, commodities, crypto, forex, technicals)
+- Universe screeners and available exchange/country/sector/industry dimensions
 
 Tests are similarly organized with one test file per module, following a consistent pattern to ensure comprehensive coverage.
 
@@ -267,20 +247,25 @@ fmp-mcp-server/
 │   │   ├── client.py         # FMP API client
 │   ├── tools/                # MCP tools implementation
 │   │   ├── analyst.py        # Analyst ratings tools
+│   │   ├── calendar.py       # Dividends, earnings, IPO, splits calendar tools
 │   │   ├── charts.py         # Stock chart tools
 │   │   ├── commodities.py    # Commodities tools
-│   │   ├── company.py        # Company profile tools
+│   │   ├── company.py        # Company profile/news/transcript/SEC tools
 │   │   ├── crypto.py         # Cryptocurrency tools
+│   │   ├── economics.py      # Economics and macro tools
+│   │   ├── esg.py            # ESG tools
 │   │   ├── etf.py            # ETF analysis tools
 │   │   ├── forex.py          # Forex tools
+│   │   ├── fundamentals.py   # Ratios/metrics/growth/enterprise value tools
 │   │   ├── indices.py        # Market indices tools
-│   │   ├── market.py         # Market data tools
+│   │   ├── insider.py        # Insider/congressional/13F tools
 │   │   ├── market_hours.py   # Market hours tools 
 │   │   ├── market_performers.py # Market performers tools
 │   │   ├── quote.py          # Stock quote tools
 │   │   ├── search.py         # Search tools
 │   │   ├── statements.py     # Financial statements tools
-│   │   └── technical_indicators.py # Technical analysis tools
+│   │   ├── technical_indicators.py # Technical analysis tools
+│   │   └── universe.py       # Ticker universe and dimensions tools
 │   ├── resources/            # MCP resources implementation
 │   │   ├── company.py
 │   │   └── market.py
@@ -299,10 +284,13 @@ fmp-mcp-server/
 │   ├── test_commodities.py   # Tests for commodities tools
 │   ├── test_company.py       # Tests for company profile tools
 │   ├── test_crypto.py        # Tests for cryptocurrency tools
+│   ├── test_economics.py     # Tests for economics tools
+│   ├── test_esg.py           # Tests for ESG tools
 │   ├── test_etf.py           # Tests for ETF tools
 │   ├── test_forex.py         # Tests for forex tools
+│   ├── test_fundamentals.py  # Tests for fundamentals tools
 │   ├── test_indices.py       # Tests for indices tools
-│   ├── test_market.py        # Tests for market tools
+│   ├── test_insider.py       # Tests for insider/congressional/13F tools
 │   ├── test_market_hours.py  # Tests for market hours tools
 │   ├── test_market_performers.py # Tests for market performers tools
 │   ├── test_prompts.py       # Tests for prompts
@@ -594,6 +582,7 @@ Once the server is running and connected to an MCP client like Claude Desktop or
    - "Show me AAPL's income statement for the last year"
    - "What's the balance sheet for TSLA?"
    - "Get MSFT's cash flow statement and analyze it"
+   - "Show AAPL as-reported financial statements"
 
 3. Get stock quotes and price information:
    - "What's the current price of MSFT stock?"
@@ -607,33 +596,63 @@ Once the server is running and connected to an MCP client like Claude Desktop or
    - "Get me the analyst ratings snapshot for NVDA"
    - "Show me the latest price targets for MSFT"
 
-5. Get market indices and performers:
+5. Get fundamentals and valuation metrics:
+   - "Show me AAPL financial ratios and key metrics"
+   - "Get TSLA key metrics TTM and ratios TTM"
+   - "Compare enterprise values for MSFT over recent years"
+   - "Show the latest financial statements feed"
+
+6. Get market indices and performers:
    - "Show me the current major market indices"
    - "What are today's biggest stock gainers?"
    - "Which stocks are the most active in the market today?"
 
-6. Check market status:
+7. Check market status:
    - "Are the markets open right now?"
    - "When is the next market holiday?"
    - "What are the trading hours for the NYSE?"
 
-7. Analyze ETFs:
+8. Analyze ETFs:
    - "What are the top holdings in SPY?"
    - "Show me the sector breakdown for QQQ"
    - "Which countries does VEU have exposure to?"
 
-8. Get commodity, crypto, and forex information:
+9. Get commodity, crypto, and forex information:
    - "What's the current price of gold?"
    - "Show me historical price data for gold for the past month"
    - "Show me the current Bitcoin price"
    - "What's the exchange rate for EURUSD?"
 
-9. Get technical analysis:
-   - "Calculate the RSI for AAPL"
-   - "Give me a technical analysis summary for TSLA"
-   - "What does the 20-day SMA tell us about AMZN?"
+10. Get technical analysis:
+   - "Calculate the 20-day EMA for AAPL"
+   - "Show EMA for TSLA with 1hour timeframe"
+   - "How can I interpret this EMA trend for AMZN?"
 
-10. Use analysis prompts:
+11. Get economics and macro data:
+    - "Show the latest US treasury rates curve"
+    - "Get GDP economic indicator time series"
+    - "What's on the economic calendar this week?"
+    - "Show market risk premium data"
+
+12. Get insider and government trading data:
+    - "Show latest insider trading disclosures"
+    - "Search insider trades for AAPL"
+    - "Show latest senate and house disclosures"
+    - "Get senate trades by name for Jerry"
+
+13. Get Form 13F / institutional ownership data:
+    - "Show latest institutional ownership filings"
+    - "Extract institutional holdings for CIK 0001067983 in 2025 Q4"
+
+14. Get ESG data:
+    - "Show ESG ratings and disclosures for AAPL"
+    - "Give me ESG benchmark comparison data"
+
+15. Use universe and directory tools:
+    - "Show me a ticker universe for US technology stocks"
+    - "List available exchanges, countries, sectors, and industries"
+
+16. Use analysis prompts:
     - "Compare AAPL, MSFT, and GOOGL using the stock comparison prompt"
     - "Analyze TSLA's financial statements with the financial statement analysis prompt"
 

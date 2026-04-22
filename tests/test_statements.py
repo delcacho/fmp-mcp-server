@@ -148,3 +148,133 @@ async def test_get_income_statement_invalid_limit():
     # Execute with invalid limit (too high)
     result = await get_income_statement(symbol="AAPL", limit=121)
     assert "Error: limit must be between 1 and 120" in result
+
+
+@pytest.mark.asyncio
+@patch('src.api.client.fmp_api_request')
+async def test_get_balance_sheet_statement_tool(mock_request, mock_balance_sheet_statement_response):
+    """Test balance sheet statement tool with mock data"""
+    mock_request.return_value = mock_balance_sheet_statement_response
+
+    from src.tools.statements import get_balance_sheet_statement, format_number
+
+    result = await get_balance_sheet_statement(symbol="AAPL")
+
+    mock_request.assert_called_once_with("balance-sheet-statement", {"symbol": "AAPL", "period": "annual", "limit": 1})
+    mock_data = mock_balance_sheet_statement_response[0]
+
+    assert isinstance(result, str)
+    assert "# Balance Sheet Statement for AAPL" in result
+    assert "### Assets" in result
+    assert "### Liabilities" in result
+    assert "### Shareholders' Equity" in result
+    assert f"**Total Assets**: ${format_number(mock_data['totalAssets'])}" in result
+    assert f"**Total Liabilities**: ${format_number(mock_data['totalLiabilities'])}" in result
+    assert f"**Total Stockholders Equity**: ${format_number(mock_data['totalStockholdersEquity'])}" in result
+
+
+@pytest.mark.asyncio
+@patch('src.api.client.fmp_api_request')
+async def test_get_balance_sheet_statement_tool_error(mock_request):
+    """Test balance sheet statement tool error handling"""
+    mock_request.return_value = {"error": "API error", "message": "Failed to fetch data"}
+
+    from src.tools.statements import get_balance_sheet_statement
+
+    result = await get_balance_sheet_statement(symbol="INVALID")
+
+    assert "Error fetching balance sheet statement for INVALID" in result
+    assert "Failed to fetch data" in result
+
+
+@pytest.mark.asyncio
+@patch('src.api.client.fmp_api_request')
+async def test_get_balance_sheet_statement_tool_empty_response(mock_request):
+    """Test balance sheet statement tool with empty response"""
+    mock_request.return_value = []
+
+    from src.tools.statements import get_balance_sheet_statement
+
+    result = await get_balance_sheet_statement(symbol="AAPL")
+
+    assert "No balance sheet statement data found for symbol AAPL" in result
+
+
+@pytest.mark.asyncio
+async def test_get_balance_sheet_statement_invalid_params():
+    """Test balance sheet statement tool with invalid parameters"""
+    from src.tools.statements import get_balance_sheet_statement
+
+    result = await get_balance_sheet_statement(symbol="AAPL", period="invalid")
+    assert "Error: period must be 'annual' or 'quarter'" in result
+
+    result = await get_balance_sheet_statement(symbol="AAPL", limit=0)
+    assert "Error: limit must be between 1 and 120" in result
+
+    result = await get_balance_sheet_statement(symbol="AAPL", limit=121)
+    assert "Error: limit must be between 1 and 120" in result
+
+
+@pytest.mark.asyncio
+@patch('src.api.client.fmp_api_request')
+async def test_get_cash_flow_statement_tool(mock_request, mock_cash_flow_statement_response):
+    """Test cash flow statement tool with mock data"""
+    mock_request.return_value = mock_cash_flow_statement_response
+
+    from src.tools.statements import get_cash_flow_statement, format_number
+
+    result = await get_cash_flow_statement(symbol="AAPL")
+
+    mock_request.assert_called_once_with("cash-flow-statement", {"symbol": "AAPL", "period": "annual", "limit": 1})
+    mock_data = mock_cash_flow_statement_response[0]
+
+    assert isinstance(result, str)
+    assert "# Cash Flow Statement for AAPL" in result
+    assert "### Operating Activities" in result
+    assert "### Investing Activities" in result
+    assert "### Financing Activities" in result
+    assert "### Cash Flow Summary" in result
+    assert f"**Operating Cash Flow**: ${format_number(mock_data['operatingCashFlow'])}" in result
+    assert f"**Free Cash Flow**: ${format_number(mock_data['freeCashFlow'])}" in result
+
+
+@pytest.mark.asyncio
+@patch('src.api.client.fmp_api_request')
+async def test_get_cash_flow_statement_tool_error(mock_request):
+    """Test cash flow statement tool error handling"""
+    mock_request.return_value = {"error": "API error", "message": "Failed to fetch data"}
+
+    from src.tools.statements import get_cash_flow_statement
+
+    result = await get_cash_flow_statement(symbol="INVALID")
+
+    assert "Error fetching cash flow statement for INVALID" in result
+    assert "Failed to fetch data" in result
+
+
+@pytest.mark.asyncio
+@patch('src.api.client.fmp_api_request')
+async def test_get_cash_flow_statement_tool_empty_response(mock_request):
+    """Test cash flow statement tool with empty response"""
+    mock_request.return_value = []
+
+    from src.tools.statements import get_cash_flow_statement
+
+    result = await get_cash_flow_statement(symbol="AAPL")
+
+    assert "No cash flow statement data found for symbol AAPL" in result
+
+
+@pytest.mark.asyncio
+async def test_get_cash_flow_statement_invalid_params():
+    """Test cash flow statement tool with invalid parameters"""
+    from src.tools.statements import get_cash_flow_statement
+
+    result = await get_cash_flow_statement(symbol="AAPL", period="invalid")
+    assert "Error: period must be 'annual' or 'quarter'" in result
+
+    result = await get_cash_flow_statement(symbol="AAPL", limit=0)
+    assert "Error: limit must be between 1 and 120" in result
+
+    result = await get_cash_flow_statement(symbol="AAPL", limit=121)
+    assert "Error: limit must be between 1 and 120" in result

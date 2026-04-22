@@ -14,13 +14,31 @@ load_dotenv(dotenv_path=env_path)
 from mcp.server.fastmcp import FastMCP, Context
 
 # Import tools
-from src.tools.company import get_company_profile, get_company_notes
-from src.tools.statements import get_income_statement
+from src.tools.company import (
+    get_company_profile,
+    get_company_notes,
+    get_company_news,
+    get_company_earnings_transcript,
+    get_company_transcript_dates,
+    get_company_sec_filings,
+    get_sec_form_text,
+)
+from src.tools.statements import (
+    get_income_statement,
+    get_balance_sheet_statement,
+    get_cash_flow_statement,
+)
 from src.tools.search import search_by_symbol, search_by_name
 from src.tools.quote import get_quote, get_quote_change, get_aftermarket_quote
 from src.tools.charts import get_price_change
 from src.tools.analyst import get_ratings_snapshot, get_financial_estimates, get_price_target_news, get_price_target_latest_news
-from src.tools.calendar import get_company_dividends, get_dividends_calendar
+from src.tools.calendar import (
+    get_company_dividends,
+    get_dividends_calendar,
+    get_earnings_calendar,
+    get_ipos_calendar,
+    get_splits_calendar,
+)
 from src.tools.indices import get_index_list, get_index_quote
 from src.tools.market_performers import get_biggest_gainers, get_biggest_losers, get_most_active
 from src.tools.market_hours import get_market_hours
@@ -29,6 +47,37 @@ from src.tools.commodities import get_commodities_list, get_commodities_prices, 
 from src.tools.crypto import get_crypto_list, get_crypto_quote
 from src.tools.forex import get_forex_list, get_forex_quotes
 from src.tools.technical_indicators import get_ema
+from src.tools.universe import get_ticker_universe, get_available_exchanges, get_available_countries, get_available_sectors, get_available_industries
+from src.tools.fundamentals import (
+    get_financial_ratios,
+    get_financial_ratios_ttm,
+    get_key_metrics,
+    get_key_metrics_ttm,
+    get_financial_growth,
+    get_latest_financial_statements,
+    get_enterprise_values,
+    get_as_reported_financial_statements,
+)
+from src.tools.economics import (
+    get_treasury_rates,
+    get_economic_indicators,
+    get_economic_calendar,
+    get_market_risk_premium,
+)
+from src.tools.insider import (
+    get_latest_insider_trading,
+    search_insider_trading,
+    search_insider_trading_by_reporting_name,
+    get_latest_senate_disclosures,
+    get_latest_house_disclosures,
+    get_senate_trades,
+    get_house_trades,
+    get_senate_trades_by_name,
+    get_house_trades_by_name,
+    get_latest_institutional_ownership_filings,
+    get_institutional_ownership_extract,
+)
+from src.tools.esg import get_esg_disclosures, get_esg_ratings, get_esg_benchmark
 
 # Import resources
 from src.resources.company import get_stock_info_resource, get_financial_statement_resource, get_stock_peers_resource, get_price_targets_resource
@@ -94,11 +143,18 @@ if __name__ == "__main__":
     # Register tools
     mcp.tool()(get_company_profile)
     mcp.tool()(get_company_notes)
+    mcp.tool()(get_company_news)
+    mcp.tool()(get_company_earnings_transcript)
+    mcp.tool()(get_company_transcript_dates)
+    mcp.tool()(get_company_sec_filings)
+    mcp.tool()(get_sec_form_text)
     mcp.tool()(get_quote)
     mcp.tool()(get_quote_change)
     mcp.tool()(get_aftermarket_quote)
     mcp.tool()(get_price_change)
     mcp.tool()(get_income_statement)
+    mcp.tool()(get_balance_sheet_statement)
+    mcp.tool()(get_cash_flow_statement)
     mcp.tool()(search_by_symbol)
     mcp.tool()(search_by_name)
     mcp.tool()(get_ratings_snapshot)
@@ -107,18 +163,18 @@ if __name__ == "__main__":
     mcp.tool()(get_price_target_latest_news)
     mcp.tool()(get_company_dividends)
     mcp.tool()(get_dividends_calendar)
+    mcp.tool()(get_earnings_calendar)
+    mcp.tool()(get_ipos_calendar)
+    mcp.tool()(get_splits_calendar)
     mcp.tool()(get_index_list)
     mcp.tool()(get_index_quote)
     mcp.tool()(get_biggest_gainers)
     mcp.tool()(get_biggest_losers)
     mcp.tool()(get_most_active)
     mcp.tool()(get_market_hours)
-# TODO  fix tool
-#mcp.tool()(get_etf_sectors)
-# TODO  fix tool
-#mcp.tool()(get_etf_countries)
-# TODO  fix tool
-#mcp.tool()(get_etf_holdings)
+    mcp.tool()(get_etf_sectors)
+    mcp.tool()(get_etf_countries)
+    mcp.tool()(get_etf_holdings)
     mcp.tool()(get_commodities_list)
     mcp.tool()(get_commodities_prices)
     mcp.tool()(get_historical_price_eod_light)
@@ -127,6 +183,37 @@ if __name__ == "__main__":
     mcp.tool()(get_forex_list)
     mcp.tool()(get_forex_quotes)
     mcp.tool()(get_ema)
+    mcp.tool()(get_ticker_universe)
+    mcp.tool()(get_available_exchanges)
+    mcp.tool()(get_available_countries)
+    mcp.tool()(get_available_sectors)
+    mcp.tool()(get_available_industries)
+    mcp.tool()(get_financial_ratios)
+    mcp.tool()(get_financial_ratios_ttm)
+    mcp.tool()(get_key_metrics)
+    mcp.tool()(get_key_metrics_ttm)
+    mcp.tool()(get_financial_growth)
+    mcp.tool()(get_latest_financial_statements)
+    mcp.tool()(get_enterprise_values)
+    mcp.tool()(get_as_reported_financial_statements)
+    mcp.tool()(get_treasury_rates)
+    mcp.tool()(get_economic_indicators)
+    mcp.tool()(get_economic_calendar)
+    mcp.tool()(get_market_risk_premium)
+    mcp.tool()(get_latest_insider_trading)
+    mcp.tool()(search_insider_trading)
+    mcp.tool()(search_insider_trading_by_reporting_name)
+    mcp.tool()(get_latest_senate_disclosures)
+    mcp.tool()(get_latest_house_disclosures)
+    mcp.tool()(get_senate_trades)
+    mcp.tool()(get_house_trades)
+    mcp.tool()(get_senate_trades_by_name)
+    mcp.tool()(get_house_trades_by_name)
+    mcp.tool()(get_latest_institutional_ownership_filings)
+    mcp.tool()(get_institutional_ownership_extract)
+    mcp.tool()(get_esg_disclosures)
+    mcp.tool()(get_esg_ratings)
+    mcp.tool()(get_esg_benchmark)
 
     # Register resources
     mcp.resource("stock-info://{symbol}")(get_stock_info_resource)
@@ -200,22 +287,61 @@ if __name__ == "__main__":
         # Re-register all tools using the same decorators approach
         # Import tools
         from src.tools.company import get_company_profile, get_company_notes, get_company_news, get_company_earnings_transcript, get_company_transcript_dates, get_company_sec_filings, get_sec_form_text
-        from src.tools.statements import get_income_statement
+        from src.tools.statements import (
+            get_income_statement,
+            get_balance_sheet_statement,
+            get_cash_flow_statement,
+        )
         from src.tools.search import search_by_symbol, search_by_name
         from src.tools.quote import get_quote, get_quote_change, get_aftermarket_quote
         from src.tools.charts import get_price_change
         from src.tools.analyst import get_ratings_snapshot, get_financial_estimates, get_price_target_news, get_price_target_latest_news
-        from src.tools.calendar import get_company_dividends, get_dividends_calendar
+        from src.tools.calendar import (
+            get_company_dividends,
+            get_dividends_calendar,
+            get_earnings_calendar,
+            get_ipos_calendar,
+            get_splits_calendar,
+        )
         from src.tools.indices import get_index_list, get_index_quote
         from src.tools.market_performers import get_biggest_gainers, get_biggest_losers, get_most_active
         from src.tools.market_hours import get_market_hours
-        # ETF tools temporarily disabled in server registration
-        # from src.tools.etf import get_etf_sectors, get_etf_countries, get_etf_holdings
+        from src.tools.etf import get_etf_sectors, get_etf_countries, get_etf_holdings
         from src.tools.commodities import get_commodities_list, get_commodities_prices, get_historical_price_eod_light
         from src.tools.crypto import get_crypto_list, get_crypto_quote
         from src.tools.forex import get_forex_list, get_forex_quotes
         from src.tools.technical_indicators import get_ema
         from src.tools.universe import get_ticker_universe, get_available_exchanges, get_available_countries, get_available_sectors, get_available_industries
+        from src.tools.fundamentals import (
+            get_financial_ratios,
+            get_financial_ratios_ttm,
+            get_key_metrics,
+            get_key_metrics_ttm,
+            get_financial_growth,
+            get_latest_financial_statements,
+            get_enterprise_values,
+            get_as_reported_financial_statements,
+        )
+        from src.tools.economics import (
+            get_treasury_rates,
+            get_economic_indicators,
+            get_economic_calendar,
+            get_market_risk_premium,
+        )
+        from src.tools.insider import (
+            get_latest_insider_trading,
+            search_insider_trading,
+            search_insider_trading_by_reporting_name,
+            get_latest_senate_disclosures,
+            get_latest_house_disclosures,
+            get_senate_trades,
+            get_house_trades,
+            get_senate_trades_by_name,
+            get_house_trades_by_name,
+            get_latest_institutional_ownership_filings,
+            get_institutional_ownership_extract,
+        )
+        from src.tools.esg import get_esg_disclosures, get_esg_ratings, get_esg_benchmark
         
         # Import resources
         from src.resources.company import get_stock_info_resource, get_stock_peers_resource, get_price_targets_resource
@@ -242,6 +368,8 @@ if __name__ == "__main__":
         streamable_mcp.tool()(get_aftermarket_quote)
         streamable_mcp.tool()(get_price_change)
         streamable_mcp.tool()(get_income_statement)
+        streamable_mcp.tool()(get_balance_sheet_statement)
+        streamable_mcp.tool()(get_cash_flow_statement)
         streamable_mcp.tool()(search_by_symbol)
         streamable_mcp.tool()(search_by_name)
         streamable_mcp.tool()(get_ratings_snapshot)
@@ -250,12 +378,18 @@ if __name__ == "__main__":
         streamable_mcp.tool()(get_price_target_latest_news)
         streamable_mcp.tool()(get_company_dividends)
         streamable_mcp.tool()(get_dividends_calendar)
+        streamable_mcp.tool()(get_earnings_calendar)
+        streamable_mcp.tool()(get_ipos_calendar)
+        streamable_mcp.tool()(get_splits_calendar)
         streamable_mcp.tool()(get_index_list)
         streamable_mcp.tool()(get_index_quote)
         streamable_mcp.tool()(get_biggest_gainers)
         streamable_mcp.tool()(get_biggest_losers)
         streamable_mcp.tool()(get_most_active)
         streamable_mcp.tool()(get_market_hours)
+        streamable_mcp.tool()(get_etf_sectors)
+        streamable_mcp.tool()(get_etf_countries)
+        streamable_mcp.tool()(get_etf_holdings)
         streamable_mcp.tool()(get_commodities_list)
         streamable_mcp.tool()(get_commodities_prices)
         streamable_mcp.tool()(get_historical_price_eod_light)
@@ -269,6 +403,32 @@ if __name__ == "__main__":
         streamable_mcp.tool()(get_available_countries)
         streamable_mcp.tool()(get_available_sectors)
         streamable_mcp.tool()(get_available_industries)
+        streamable_mcp.tool()(get_financial_ratios)
+        streamable_mcp.tool()(get_financial_ratios_ttm)
+        streamable_mcp.tool()(get_key_metrics)
+        streamable_mcp.tool()(get_key_metrics_ttm)
+        streamable_mcp.tool()(get_financial_growth)
+        streamable_mcp.tool()(get_latest_financial_statements)
+        streamable_mcp.tool()(get_enterprise_values)
+        streamable_mcp.tool()(get_as_reported_financial_statements)
+        streamable_mcp.tool()(get_treasury_rates)
+        streamable_mcp.tool()(get_economic_indicators)
+        streamable_mcp.tool()(get_economic_calendar)
+        streamable_mcp.tool()(get_market_risk_premium)
+        streamable_mcp.tool()(get_latest_insider_trading)
+        streamable_mcp.tool()(search_insider_trading)
+        streamable_mcp.tool()(search_insider_trading_by_reporting_name)
+        streamable_mcp.tool()(get_latest_senate_disclosures)
+        streamable_mcp.tool()(get_latest_house_disclosures)
+        streamable_mcp.tool()(get_senate_trades)
+        streamable_mcp.tool()(get_house_trades)
+        streamable_mcp.tool()(get_senate_trades_by_name)
+        streamable_mcp.tool()(get_house_trades_by_name)
+        streamable_mcp.tool()(get_latest_institutional_ownership_filings)
+        streamable_mcp.tool()(get_institutional_ownership_extract)
+        streamable_mcp.tool()(get_esg_disclosures)
+        streamable_mcp.tool()(get_esg_ratings)
+        streamable_mcp.tool()(get_esg_benchmark)
         
         # Register resources
         streamable_mcp.resource("stock-info://{symbol}")(get_stock_info_resource)

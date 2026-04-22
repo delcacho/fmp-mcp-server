@@ -226,3 +226,62 @@ async def test_get_dividends_calendar_tool_empty_response(mock_request):
     
     # Assertions
     assert "No dividend events found between 2023-08-01 and 2023-08-31" in result
+
+
+@pytest.mark.asyncio
+@patch('src.api.client.fmp_api_request')
+async def test_get_earnings_calendar_tool(mock_request):
+    mock_request.return_value = [
+        {
+            "date": "2026-05-01",
+            "symbol": "AAPL",
+            "epsEstimated": 1.5,
+            "eps": 1.6,
+            "revenueEstimated": 90000000000,
+            "revenue": 92000000000
+        }
+    ]
+    from src.tools.calendar import get_earnings_calendar
+    result = await get_earnings_calendar(limit=50)
+    mock_request.assert_called_once_with("earnings-calendar", {"limit": 50})
+    assert "# Earnings Calendar" in result
+    assert "AAPL" in result
+
+
+@pytest.mark.asyncio
+@patch('src.api.client.fmp_api_request')
+async def test_get_ipos_calendar_tool(mock_request):
+    mock_request.return_value = [
+        {
+            "date": "2026-06-10",
+            "symbol": "TEST",
+            "companyName": "Test Corp",
+            "exchange": "NASDAQ",
+            "numberOfShares": 1000000,
+            "priceRange": "$10-$12"
+        }
+    ]
+    from src.tools.calendar import get_ipos_calendar
+    result = await get_ipos_calendar(limit=25)
+    mock_request.assert_called_once_with("ipos-calendar", {"limit": 25})
+    assert "# IPOs Calendar" in result
+    assert "Test Corp" in result
+
+
+@pytest.mark.asyncio
+@patch('src.api.client.fmp_api_request')
+async def test_get_splits_calendar_tool(mock_request):
+    mock_request.return_value = [
+        {
+            "date": "2026-07-15",
+            "symbol": "GBK.ST",
+            "companyName": "Globek AB",
+            "numerator": 1,
+            "denominator": 100
+        }
+    ]
+    from src.tools.calendar import get_splits_calendar
+    result = await get_splits_calendar(limit=25)
+    mock_request.assert_called_once_with("splits-calendar", {"limit": 25})
+    assert "# Stock Splits Calendar" in result
+    assert "1:100" in result

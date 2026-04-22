@@ -195,3 +195,134 @@ async def get_dividends_calendar(from_date: str = None, to_date: str = None, lim
         result.append("")
     
     return "\n".join(result)
+
+
+async def get_earnings_calendar(from_date: str = None, to_date: str = None, limit: int = 200) -> str:
+    """
+    Get earnings announcements calendar.
+
+    Args:
+        from_date: Start date in YYYY-MM-DD format (optional)
+        to_date: End date in YYYY-MM-DD format (optional)
+        limit: Number of events to return (1-3000)
+    """
+    if not 1 <= limit <= 3000:
+        return "Error: limit must be between 1 and 3000"
+
+    params = {"limit": limit}
+    if from_date:
+        params["from"] = from_date
+    if to_date:
+        params["to"] = to_date
+
+    data = await fmp_api_request("earnings-calendar", params)
+    if isinstance(data, dict) and "error" in data:
+        return f"Error fetching earnings calendar: {data.get('message', 'Unknown error')}"
+    if not data or not isinstance(data, list):
+        return "No earnings calendar events found"
+
+    current_time = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+    result = [
+        "# Earnings Calendar",
+        f"*Data as of {current_time}*",
+        "",
+        "| Date | Symbol | EPS Estimate | EPS Actual | Revenue Estimate | Revenue Actual |",
+        "|------|--------|--------------|------------|------------------|----------------|",
+    ]
+
+    for event in data[:limit]:
+        result.append(
+            f"| {event.get('date', 'N/A')} | {event.get('symbol', 'N/A')} | "
+            f"{event.get('epsEstimated', 'N/A')} | {event.get('eps', 'N/A')} | "
+            f"{event.get('revenueEstimated', 'N/A')} | {event.get('revenue', 'N/A')} |"
+        )
+
+    return "\n".join(result)
+
+
+async def get_ipos_calendar(from_date: str = None, to_date: str = None, limit: int = 200) -> str:
+    """
+    Get IPO calendar.
+
+    Args:
+        from_date: Start date in YYYY-MM-DD format (optional)
+        to_date: End date in YYYY-MM-DD format (optional)
+        limit: Number of events to return (1-3000)
+    """
+    if not 1 <= limit <= 3000:
+        return "Error: limit must be between 1 and 3000"
+
+    params = {"limit": limit}
+    if from_date:
+        params["from"] = from_date
+    if to_date:
+        params["to"] = to_date
+
+    data = await fmp_api_request("ipos-calendar", params)
+    if isinstance(data, dict) and "error" in data:
+        return f"Error fetching IPOs calendar: {data.get('message', 'Unknown error')}"
+    if not data or not isinstance(data, list):
+        return "No IPO calendar events found"
+
+    current_time = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+    result = [
+        "# IPOs Calendar",
+        f"*Data as of {current_time}*",
+        "",
+        "| Date | Symbol | Company | Exchange | Shares | Price Range |",
+        "|------|--------|---------|----------|--------|-------------|",
+    ]
+
+    for event in data[:limit]:
+        result.append(
+            f"| {event.get('date', 'N/A')} | {event.get('symbol', 'N/A')} | "
+            f"{event.get('company', event.get('companyName', 'N/A'))} | {event.get('exchange', 'N/A')} | "
+            f"{event.get('numberOfShares', 'N/A')} | {event.get('priceRange', 'N/A')} |"
+        )
+
+    return "\n".join(result)
+
+
+async def get_splits_calendar(from_date: str = None, to_date: str = None, limit: int = 200) -> str:
+    """
+    Get stock splits calendar.
+
+    Args:
+        from_date: Start date in YYYY-MM-DD format (optional)
+        to_date: End date in YYYY-MM-DD format (optional)
+        limit: Number of events to return (1-3000)
+    """
+    if not 1 <= limit <= 3000:
+        return "Error: limit must be between 1 and 3000"
+
+    params = {"limit": limit}
+    if from_date:
+        params["from"] = from_date
+    if to_date:
+        params["to"] = to_date
+
+    data = await fmp_api_request("splits-calendar", params)
+    if isinstance(data, dict) and "error" in data:
+        return f"Error fetching splits calendar: {data.get('message', 'Unknown error')}"
+    if not data or not isinstance(data, list):
+        return "No stock split calendar events found"
+
+    current_time = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+    result = [
+        "# Stock Splits Calendar",
+        f"*Data as of {current_time}*",
+        "",
+        "| Date | Symbol | Company | Numerator | Denominator | Ratio |",
+        "|------|--------|---------|-----------|-------------|-------|",
+    ]
+
+    for event in data[:limit]:
+        numerator = event.get('numerator', 'N/A')
+        denominator = event.get('denominator', 'N/A')
+        ratio = f"{numerator}:{denominator}" if numerator != 'N/A' and denominator != 'N/A' else event.get('ratio', 'N/A')
+        result.append(
+            f"| {event.get('date', 'N/A')} | {event.get('symbol', 'N/A')} | "
+            f"{event.get('companyName', 'N/A')} | {numerator} | {denominator} | {ratio} |"
+        )
+
+    return "\n".join(result)
